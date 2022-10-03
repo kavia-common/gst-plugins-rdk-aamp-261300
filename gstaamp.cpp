@@ -572,7 +572,7 @@ public:
 	 * @param[in] initFragment flag to indicate init header
 	 * @note Ownership of pBuffer is transferred
 	 */
-	bool SendTransfer(MediaType mediaType, void *ptr, size_t len, double fpts, double fdts, double fDuration, bool initFragment = false)
+	bool SendTransfer(MediaType mediaType, void *ptr, size_t len, double fpts, double fdts, double fDuration, bool initFragment = false, bool discontinuity = false)
 	{
 		return SendHelper(mediaType, ptr, len, fpts, fdts, fDuration, false /*transfer*/);
 	}
