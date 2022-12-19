@@ -38,6 +38,9 @@ static void gst_subtecsink_get_property (GObject * object,
 static void gst_subtecsink_dispose (GObject * object);
 static void gst_subtecsink_finalize (GObject * object);
 
+static void set_mute(GstSubtecSink *subtecsink);
+static void set_font_size(GstSubtecSink *subtecsink);
+
 static gboolean gst_subtecsink_set_caps (GstBaseSink * sink, GstCaps * caps);
 static gboolean gst_subtecsink_start (GstBaseSink * sink);
 static gboolean gst_subtecsink_stop (GstBaseSink * sink);
@@ -52,13 +55,21 @@ static GstFlowReturn gst_subtecsink_prepare (GstBaseSink * sink,
 static GstFlowReturn gst_subtecsink_preroll (GstBaseSink * sink,
     GstBuffer * buffer);
 
+#define FONT_SIZE_EMBEDDED  (-1)
+
 enum
 {
   PROP_0,
   PROP_MUTE,
   PROP_NO_EOS,
   PROP_SUBTEC_SOCKET,
-  PROP_PTS_OFFSET
+  PROP_PTS_OFFSET,
+  PROP_FONT_SIZE
+};
+
+enum
+{
+  FONTS_SIZE_INDEX = 5
 };
 
 static GstStaticPadTemplate gst_subtecsink_sink_template =
@@ -121,6 +132,13 @@ gst_subtecsink_class_init (GstSubtecSinkClass * klass)
                                   0, G_MAXUINT64, 0,
                                   (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
 
+  g_object_class_install_property(gobject_class,
+                                  PROP_FONT_SIZE,
+                                  g_param_spec_int("font-size", "Font size", "Default font size",
+                                  G_MININT, G_MAXINT, FONT_SIZE_EMBEDDED,
+                                  (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
+
+
   base_sink_class->set_caps = GST_DEBUG_FUNCPTR (gst_subtecsink_set_caps);
   base_sink_class->start = GST_DEBUG_FUNCPTR (gst_subtecsink_start);
   base_sink_class->stop = GST_DEBUG_FUNCPTR (gst_subtecsink_stop);
@@ -158,7 +176,7 @@ GstStateChangeReturn gst_subtecsink_change_state(GstElement *element, GstStateCh
 {
     GstStateChangeReturn ret = GST_STATE_CHANGE_SUCCESS;
     GstSubtecSink *subtecsink = GST_SUBTECSINK(element);
-    
+
     GST_DEBUG_OBJECT(subtecsink, "change_state 0x%X", transition);
 
     switch (transition)
@@ -166,14 +184,16 @@ GstStateChangeReturn gst_subtecsink_change_state(GstElement *element, GstStateCh
         case GST_STATE_CHANGE_PAUSED_TO_PLAYING:
         {
             GST_DEBUG_OBJECT(subtecsink, "changing state to playing");
-	          if (subtecsink->m_channel) 
+            if (subtecsink->m_channel)
             {
               subtecsink->m_channel->SendResumePacket();
-              
+
               if (subtecsink->m_mute)
                 subtecsink->m_channel->SendMutePacket();
               else
                 subtecsink->m_channel->SendUnmutePacket();
+
+              set_font_size(subtecsink);
             }
             break;
         }
@@ -205,17 +225,18 @@ GstStateChangeReturn gst_subtecsink_change_state(GstElement *element, GstStateCh
     return ret;
 }
 
-
 static void
 gst_subtecsink_init (GstSubtecSink *subtecsink)
 {
   GST_DEBUG_OBJECT(subtecsink, "init");
 
   gst_base_sink_set_async_enabled(GST_BASE_SINK(subtecsink), FALSE);
-  
+
+  subtecsink->m_font_size = FONT_SIZE_EMBEDDED;
 }
 
-static void set_mute(GstSubtecSink *subtecsink)
+void
+set_mute(GstSubtecSink *subtecsink)
 {
   if (subtecsink->m_mute)
     if (subtecsink->m_channel) subtecsink->m_channel->SendMutePacket(); else GST_WARNING_OBJECT (subtecsink, "Mute failed due to NULL channel");
@@ -223,6 +244,23 @@ static void set_mute(GstSubtecSink *subtecsink)
     if (subtecsink->m_channel) subtecsink->m_channel->SendUnmutePacket(); else GST_WARNING_OBJECT (subtecsink, "Unmute failed due to NULL channel");
 }
 
+void
+set_font_size(GstSubtecSink *subtecsink)
+{
+  if (subtecsink->m_channel)
+  {
+    attributesType attributesValues = {0};
+    attributesValues[FONTS_SIZE_INDEX] = static_cast<std::uint32_t>(subtecsink->m_font_size);
+
+    GST_TRACE_OBJECT(subtecsink, "%s current font size %d", __func__, subtecsink->m_font_size);
+
+    subtecsink->m_channel->SendCCSetAttributePacket(0, 1 << FONTS_SIZE_INDEX, attributesValues);
+  }
+  else
+  {
+    GST_WARNING_OBJECT (subtecsink, "SetAttribute failed due to NULL channel");
+  }
+}
 
 void
 gst_subtecsink_set_property (GObject * object, guint property_id,
@@ -265,6 +303,15 @@ gst_subtecsink_set_property (GObject * object, guint property_id,
       subtecsink->m_send_timestamp = true;
     }
       break;
+    case PROP_FONT_SIZE:
+    {
+      auto font_size = g_value_get_int(value);
+      GST_TRACE_OBJECT(subtecsink, "%s current font size %d setting to %d", __func__, subtecsink->m_font_size, font_size);
+
+      subtecsink->m_font_size = font_size;
+      set_font_size(subtecsink);
+    }
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
       break;
@@ -291,6 +338,9 @@ gst_subtecsink_get_property (GObject * object, guint property_id,
       break;
     case PROP_PTS_OFFSET:
       g_value_set_uint64 (value, subtecsink->m_pts_offset);
+      break;
+    case PROP_FONT_SIZE:
+      g_value_set_int(value, subtecsink->m_font_size);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -346,6 +396,7 @@ gst_subtecsink_set_caps (GstBaseSink * sink, GstCaps * caps)
 	subtecsink->m_channel->SendResetAllPacket();
   subtecsink->m_channel->SendSelectionPacket(1920, 1080);
   set_mute(subtecsink);
+  set_font_size(subtecsink);
 
   return TRUE;
 }
@@ -448,6 +499,7 @@ gst_subtecsink_event (GstBaseSink * sink, GstEvent * event)
       if (subtecsink->m_channel) subtecsink->m_channel->SendSelectionPacket(1920, 1080);
       subtecsink->m_send_timestamp = true;
       set_mute(subtecsink);
+      set_font_size(subtecsink);
       break;
     case GST_EVENT_SEGMENT:
     {

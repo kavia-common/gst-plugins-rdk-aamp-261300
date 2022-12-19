@@ -53,6 +53,8 @@ G_DEFINE_TYPE_WITH_CODE (GstSubtecBin, gst_subtecbin, GST_TYPE_BIN,
   GST_DEBUG_CATEGORY_INIT (gst_subtecbin_debug_category, "subtecbin", 0,
   "debug category for subtecbin element"));
 
+#define FONT_SIZE_EMBEDDED  (-1)
+
 enum
 {
   PROP_0,
@@ -61,7 +63,8 @@ enum
   PROP_ASYNC,
   PROP_SYNC,
   PROP_SUBTEC_SOCKET,
-  PROP_PTS_OFFSET
+  PROP_PTS_OFFSET,
+  PROP_FONT_SIZE
 };
 
 static void
@@ -119,6 +122,12 @@ gst_subtecbin_class_init (GstSubtecBinClass * klass)
                                   0, G_MAXUINT64, 0,
                                   (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
 
+  g_object_class_install_property(gobject_class,
+                                  PROP_FONT_SIZE,
+                                  g_param_spec_int("font-size", "Font size", "Default font size",
+                                  G_MININT, G_MAXINT, FONT_SIZE_EMBEDDED,
+                                  (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
+
   gobject_class->dispose = gst_subtecbin_dispose;
   gobject_class->finalize = gst_subtecbin_finalize;
 }
@@ -163,6 +172,11 @@ static void gst_subtecbin_set_property (GObject * object, guint prop_id,
       subtecbin->pts_offset = g_value_get_uint64(value);
     }
       break;
+    case PROP_FONT_SIZE:
+      if (subtecbin->sink)
+        g_object_set_property(G_OBJECT(subtecbin->sink), "font-size", value);
+      subtecbin->font_size = g_value_get_int(value);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
       break;
@@ -196,6 +210,9 @@ gst_subtecbin_get_property (GObject * object, guint property_id,
     case PROP_PTS_OFFSET:
       g_value_set_uint64(value, subtecbin->pts_offset);
       break;
+    case PROP_FONT_SIZE:
+      g_value_set_int(value, subtecbin->font_size);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
       break;
@@ -210,6 +227,7 @@ type_found (GstElement * typefind, guint probability,
   subtecbin->sink = gst_element_factory_make("subtecsink", NULL);
 
   g_object_set(G_OBJECT(subtecbin->sink), "mute", subtecbin->mute, NULL);
+  g_object_set(G_OBJECT(subtecbin->sink), "font-size", subtecbin->font_size, NULL);
   g_object_set(G_OBJECT(subtecbin->sink), "no-eos", subtecbin->no_eos, NULL);
   g_object_set(G_OBJECT(subtecbin->sink), "async", subtecbin->async, NULL);
   g_object_set(G_OBJECT(subtecbin->sink), "sync", subtecbin->sync, NULL);
@@ -290,6 +308,8 @@ static void
 gst_subtecbin_init (GstSubtecBin *subtecbin)
 {
   GST_DEBUG_OBJECT(subtecbin, "init1");
+
+  subtecbin->font_size = FONT_SIZE_EMBEDDED;
 
   subtecbin->typefind = gst_element_factory_make("typefind", "subs_typefind");
   gst_bin_add(GST_BIN(subtecbin), subtecbin->typefind);

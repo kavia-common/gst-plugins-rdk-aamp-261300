@@ -42,6 +42,7 @@ struct _GstSubtecSink
   gboolean m_mute;
   gboolean m_no_eos;
   gboolean m_send_timestamp{true};
+  gint     m_font_size;
   guint64  m_segmentstart{0};
   guint64  m_pts_offset{0};
   std::string   m_subtec_socket{};
