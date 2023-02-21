@@ -590,6 +590,7 @@ static GstFlowReturn gst_aampcdmidecryptor_transform_ip(
 				error = g_error_new(GST_STREAM_ERROR , GST_STREAM_ERROR_FAILED, "Decrypt Error: code %d", errorCode);
 			}
 			gst_element_post_message(reinterpret_cast<GstElement*>(aampcdmidecryptor), gst_message_new_error (GST_OBJECT (aampcdmidecryptor), error, "Decrypt Failed"));
+			g_error_free(error);
 			result = GST_FLOW_ERROR;
 		}
 		goto free_resources;
@@ -1012,6 +1013,7 @@ static GstFlowReturn gst_aampcdmidecryptor_transform_ip(
 						error = g_error_new(GST_STREAM_ERROR , GST_STREAM_ERROR_FAILED, "Decrypt Error: code %d", errorCode);
 					}
 					gst_element_post_message(reinterpret_cast<GstElement*>(aampcdmidecryptor), gst_message_new_error (GST_OBJECT (aampcdmidecryptor), error, "Decrypt Failed"));
+					g_error_free(error);
 					result = GST_FLOW_ERROR;
 				}
 				goto free_resources;

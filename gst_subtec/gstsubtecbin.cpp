@@ -301,7 +301,10 @@ type_found (GstElement * typefind, guint probability,
   {
     gst_element_sync_state_with_parent(GST_ELEMENT(tmp->data));
   }
-
+  if (chain)
+  {
+    g_list_free(chain);
+  }
 }
 
 static void
