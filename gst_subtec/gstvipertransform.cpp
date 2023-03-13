@@ -193,7 +193,7 @@ gint64 convertTime(const std::string &timeString)
 
     if (std::sscanf(timeString.c_str(), "%d:%d:%f", &hours, &mins, &secs))
     {
-        retMs += hours * 3600;
+        retMs += static_cast<gint64>(hours * 3600);
         retMs += mins * 60;
         retMs *= 1000;
         retMs += static_cast<gint64>(secs * 1000.0);

@@ -1163,7 +1163,15 @@ static gboolean gst_aampcdmidecryptor_sink_event(GstBaseTransform * trans,
         unsigned int outDataLen = 0;
         GstBuffer* initdatabuffer;
 
-        //We need to get the sinkpad for sending upstream queries and
+	if(NULL == aampcdmidecryptor)
+	{
+		GST_ERROR_OBJECT(aampcdmidecryptor,
+				"Invalid CDMI Decryptor Instance\n");
+		result = FALSE;
+		break;
+	}
+
+	//We need to get the sinkpad for sending upstream queries and
         //getting the current pad capability ie, VIDEO or AUDIO
         //in order to support tune time profiling
         GstPad * sinkpad = gst_element_get_static_pad(
@@ -1340,8 +1348,7 @@ static gboolean gst_aampcdmidecryptor_sink_event(GstBaseTransform * trans,
                         PROFILE_BUCKET_LA_TOTAL);
             }
 
-            if (!aampcdmidecryptor->firstsegprocessed
-                    && aampcdmidecryptor->aamp)
+            if (!aampcdmidecryptor->firstsegprocessed)
             {
                 if (aampcdmidecryptor->streamtype == eMEDIATYPE_VIDEO)
                 {
