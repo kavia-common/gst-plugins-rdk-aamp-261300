@@ -361,7 +361,7 @@ static void gst_vipertransform_before_transform (GstBaseTransform * trans,
 {
   GstViperTransform *vipertransform = GST_VIPERTRANSFORM (trans);
 
-  GST_DEBUG_OBJECT (vipertransform, "before_transform PTS % " GST_TIME_FORMAT " mode %d", GST_TIME_ARGS(GST_BUFFER_PTS(buf)), (int)vipertransform->m_content_type);
+  GST_DEBUG_OBJECT (vipertransform, "before_transform PTS %" GST_TIME_FORMAT " mode %d", GST_TIME_ARGS(GST_BUFFER_PTS(buf)), (int)vipertransform->m_content_type);
 
   if (gst_base_transform_is_passthrough(trans))
   {
