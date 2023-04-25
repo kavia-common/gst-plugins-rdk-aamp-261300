@@ -79,6 +79,8 @@ void JSObjectMakeDate(){ }
 void JSObjectMakeError(){ }
 void JSObjectDeleteProperty(){ }
 void JSValueCreateJSONString(){ }
+void JSObjectGetArrayBufferBytesPtr(){}
+void JSObjectGetArrayBufferByteLength(){}
 }
 #endif
 #ifndef REALTEKCE
