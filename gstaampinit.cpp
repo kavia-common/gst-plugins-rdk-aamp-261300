@@ -56,41 +56,41 @@ static gboolean plugin_init(GstPlugin * plugin)
 				GST_RANK_PRIMARY, GST_TYPE_AAMPPLAYREADYDECRYPTOR );
 		if(ret)
 		{
-			logprintf("aamp plugin_init registered %s element\n", GstPluginNamePR);
+			printf("aamp plugin_init registered %s element\n", GstPluginNamePR);
 		}
 		else
 		{
-			logprintf("aamp plugin_init FAILED to register %s element\n", GstPluginNamePR);
+			printf("aamp plugin_init FAILED to register %s element\n", GstPluginNamePR);
 		}
 		ret = gst_element_register(plugin, GstPluginNameWV,
 				GST_RANK_PRIMARY, GST_TYPE_AAMPWIDEVINEDECRYPTOR );
 		if(ret)
 		{
-			logprintf("aamp plugin_init registered %s element\n", GstPluginNameWV);
+			printf("aamp plugin_init registered %s element\n", GstPluginNameWV);
 		}
 		else
 		{
-			logprintf("aamp plugin_init FAILED to register %s element\n", GstPluginNameWV);
+			printf("aamp plugin_init FAILED to register %s element\n", GstPluginNameWV);
 		}
 		ret = gst_element_register(plugin, GstPluginNameCK,
 				GST_RANK_PRIMARY, GST_TYPE_AAMPCLEARKEYDECRYPTOR );
 		if(ret)
 		{
-			logprintf("aamp plugin_init registered %s element\n", GstPluginNameCK);
+			printf("aamp plugin_init registered %s element\n", GstPluginNameCK);
 		}
 		else
 		{
-			logprintf("aamp plugin_init FAILED to register %s element\n", GstPluginNameCK);
+			printf("aamp plugin_init FAILED to register %s element\n", GstPluginNameCK);
 		}
 		ret = gst_element_register(plugin, GstPluginNameVMX,
 				GST_RANK_PRIMARY, GST_TYPE_AAMPVERIMATRIXDECRYPTOR );
 		if(ret)
 		{
-			logprintf("aamp plugin_init registered %s element\n", GstPluginNameVMX);
+			printf("aamp plugin_init registered %s element\n", GstPluginNameVMX);
 		}
 		else
 		{
-			logprintf("aamp plugin_init FAILED to register %s element\n", GstPluginNameVMX);
+			printf("aamp plugin_init FAILED to register %s element\n", GstPluginNameVMX);
 		}
 	}
 #endif

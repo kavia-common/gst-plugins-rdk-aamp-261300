@@ -24,6 +24,7 @@
 #include <gst/base/gstbasesink.h>
 #include "gstsubtecsink.h"
 #include <cstring>
+#include <array>
 
 GST_DEBUG_CATEGORY_STATIC (gst_subtecsink_debug_category);
 #define GST_CAT_DEFAULT gst_subtecsink_debug_category

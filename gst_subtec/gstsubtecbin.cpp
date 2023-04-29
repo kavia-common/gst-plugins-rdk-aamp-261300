@@ -226,6 +226,8 @@ type_found (GstElement * typefind, guint probability,
   GST_DEBUG_OBJECT (subtecbin, "subs_typefind found caps %" GST_PTR_FORMAT, caps);
   subtecbin->sink = gst_element_factory_make("subtecsink", NULL);
 
+  g_return_if_fail (subtecbin->sink != NULL);
+
   g_object_set(G_OBJECT(subtecbin->sink), "mute", subtecbin->mute, NULL);
   g_object_set(G_OBJECT(subtecbin->sink), "font-size", subtecbin->font_size, NULL);
   g_object_set(G_OBJECT(subtecbin->sink), "no-eos", subtecbin->no_eos, NULL);
